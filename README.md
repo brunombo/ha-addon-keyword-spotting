@@ -200,5 +200,5 @@ Tests : `cd kws_fr && VOSK_LIB_DIR=$HOME/vosk LD_LIBRARY_PATH=$HOME/vosk cargo t
 
 ## Licences
 
-- Code : déclaré sous licence MIT dans `kws_fr/Cargo.toml`.
+- Code : licence MIT, voir [LICENSE](LICENSE).
 - [Vosk](https://github.com/alphacep/vosk-api) et le modèle `vosk-model-small-fr-0.22` : Apache 2.0, téléchargés pendant la construction et non redistribués par ce dépôt.
