@@ -63,6 +63,32 @@ pub fn parse(text: &str, warnings: &mut Vec<String>) -> Result<Vec<Phrase>> {
     Ok(out)
 }
 
+#[derive(Deserialize)]
+struct DecoyFile {
+    #[serde(default)]
+    leurres: Vec<String>,
+}
+
+/// Lit un fichier de leurres (`leurres:` suivi d'une liste de modèles) et
+/// développe ses phrases. Les modèles non pris en charge sont signalés.
+pub fn load_decoys(path: &Path, warnings: &mut Vec<String>) -> Result<Vec<String>> {
+    let text = std::fs::read_to_string(path)
+        .with_context(|| format!("lecture de {}", path.display()))?;
+    parse_decoys(&text, warnings).with_context(|| format!("analyse de {}", path.display()))
+}
+
+pub fn parse_decoys(text: &str, warnings: &mut Vec<String>) -> Result<Vec<String>> {
+    let file: DecoyFile = serde_yaml::from_str(text)?;
+    let mut out = Vec::new();
+    for sentence in &file.leurres {
+        match template::expand(sentence) {
+            Ok(texts) => out.extend(texts),
+            Err(e) => warnings.push(format!("leurre « {sentence} » écarté ({e})")),
+        }
+    }
+    Ok(out)
+}
+
 /// Réécrit une phrase avec les mots du lexique. Un mot inconnu est tenté
 /// découpé sur le trait d'union (« dix-huit » → « dix huit ») puis après
 /// l'apostrophe (« l'aide » → « l' aide »). Renvoie les mots introuvables sinon.
@@ -124,6 +150,15 @@ intents:
         assert_eq!(p[0].slots["motif"], "x");
         assert_eq!(p[2].slots, serde_json::json!({}));
         assert_eq!(w.len(), 1);
+    }
+
+    #[test]
+    fn leurres() {
+        let mut w = Vec::new();
+        let d = parse_decoys("leurres:\n  - \"au (four|jeu)\"\n  - \"liste {x}\"\n", &mut w).unwrap();
+        assert_eq!(d, ["au four", "au jeu"]);
+        assert_eq!(w.len(), 1);
+        assert!(parse_decoys("autre: 1\n", &mut w).unwrap().is_empty());
     }
 
     #[test]

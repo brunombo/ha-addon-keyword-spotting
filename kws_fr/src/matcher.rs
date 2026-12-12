@@ -94,6 +94,14 @@ mod tests {
     }
 
     #[test]
+    fn leurre_plus_long_que_l_alerte() {
+        // « je suis tombé amoureux » (leurre, indice 1) l'emporte sur « je suis tombé ».
+        let m = Matcher::new(&["je suis tombé", "je suis tombé amoureux"]);
+        let got = m.find(&words("je suis tombé amoureux", 0.9));
+        assert_eq!(got, [Match { phrase: 1, conf: 0.9, start: 0.0 }]);
+    }
+
+    #[test]
     fn confiance_minimale_et_absence() {
         let m = Matcher::new(&["au secours"]);
         let mut w = words("au secours", 1.0);

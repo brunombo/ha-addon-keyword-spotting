@@ -1,7 +1,8 @@
 name: KWS FR
-version: "0.1.3"
+version: "0.1.4"
 slug: kws_fr
 description: Phrases-clés vocales en français, reconnues localement (Vosk) et envoyées à un webhook Home Assistant
+url: https://github.com/brunombo/ha-addon-keyword-spotting
 arch:
   - aarch64
 audio: true
@@ -12,6 +13,7 @@ map:
 options:
   model_path: /opt/vosk-model-small-fr-0.22
   sentences_path: /homeassistant/kws_fr/alertes.yaml
+  decoys_path: /homeassistant/kws_fr/leurres.yaml
   webhook_url: http://supervisor/core/api/webhook/kws_fr_alerte
   min_conf: 0.85
   min_conf_single_word: 0.95
@@ -20,6 +22,7 @@ options:
 schema:
   model_path: str
   sentences_path: str
+  decoys_path: str?
   webhook_url: url
   min_conf: float(0,1)
   min_conf_single_word: float(0,1)

@@ -1,0 +1,73 @@
+# Exemple d'automatisation recevant les détections de l'application KWS FR.
+# À coller dans Paramètres → Automatisations → Créer → ⋮ → Modifier en YAML.
+#
+# Avant de l'enregistrer :
+#   1. Remplacez le webhook_id par un identifiant long et aléatoire, et mettez
+#      le même à la fin de l'option webhook_url de l'application.
+#   2. Créez l'entrée input_boolean.verification_vocale
+#      (Paramètres → Appareils et services → Entrées → Bouton d'entrée).
+#   3. Remplacez light.lampe par votre lampe, ou retirez les deux dernières branches.
+#
+# local_only doit valoir false : l'application passe par le proxy du Supervisor,
+# qui ne transmet pas l'adresse d'origine. Avec true (la valeur par défaut),
+# Home Assistant répond 200 mais ignore la requête sans rien journaliser.
+#
+# Charge utile reçue : intent, slots (dont motif), phrase, conf, heard, audio_t.
+alias: Alerte vocale (KWS FR)
+mode: queued
+triggers:
+  - trigger: webhook
+    webhook_id: "kws_fr_REMPLACER_par_un_identifiant_aleatoire"
+    allowed_methods:
+      - POST
+    local_only: false
+actions:
+  - variables:
+      intent: "{{ trigger.json.intent }}"
+  - choose:
+      # Alertes : remplacez la notification par vos propres actions
+      # (notification mobile, message, sirène…).
+      - conditions:
+          - "{{ intent in ['AlerteImmediate', 'AlerteSilencieuse'] }}"
+        sequence:
+          - action: persistent_notification.create
+            data:
+              title: "Alerte vocale : {{ trigger.json.slots.motif }}"
+              message: >-
+                Phrase reconnue : « {{ trigger.json.phrase }} »
+                (confiance {{ trigger.json.conf }}).
+      # Signal faible : ouvrir une vérification « Tout va bien ? ».
+      - conditions:
+          - "{{ intent == 'AlerteVerification' }}"
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.verification_vocale
+      # « oui », « non », « fausse alerte » : seulement pendant une vérification,
+      # car ces mots courts reviennent sans cesse dans une conversation.
+      - conditions:
+          - "{{ intent in ['ReponseToutVaBien', 'ReponseNon', 'FausseAlerte'] }}"
+          - condition: state
+            entity_id: input_boolean.verification_vocale
+            state: "on"
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.verification_vocale
+          - action: persistent_notification.create
+            data:
+              title: "Réponse vocale : {{ intent }}"
+              message: "« {{ trigger.json.phrase }} »"
+      # Commandes domotiques.
+      - conditions:
+          - "{{ intent == 'HassTurnOn' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.lampe
+      - conditions:
+          - "{{ intent == 'HassTurnOff' }}"
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: light.lampe

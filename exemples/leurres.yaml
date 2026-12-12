@@ -1,0 +1,31 @@
+# leurres.yaml : lu par l'add-on KWS FR seul (Assist ne le voit pas).
+# Phrases inoffensives, proches à l'oreille des phrases d'alerte. Elles donnent à
+# Vosk une sortie « sans danger » plus proche que l'alerte : moins de fausses alarmes.
+# Un leurre reconnu ne déclenche rien, y compris quand il contient une phrase
+# d'alerte (« je suis tombé amoureux » contient « je suis tombé »).
+# Même syntaxe que alertes.yaml : (a|b) et [option].
+
+leurres:
+  # chute / malaise
+  - "je suis tombé (amoureux|sur un ami)"
+  - "je suis (parti|rentré|fatigué|occupé)"
+  - "je fais un (gâteau|café|tour|somme)"
+  - "je me sens (bien|mieux|fatigué|prêt)"
+  - "je me suis fait (un café|plaisir|avoir)"
+  - "j'ai mal (à la tête|au dos|aux pieds|dormi|compris|entendu)"
+  - "je vais (me coucher|sortir|rentrer|bien)"
+  # secours
+  - "(appelle|appelez) (le plombier|le garage|le dentiste|ma sœur|le boulanger)"
+  # incendie
+  - "au (four|jeu|lit|bureau|feu rouge)"
+  - "il y a (du vent|du monde|de la neige|de la lumière|du bruit)"
+  # agression
+  - "il y a quelqu'un (à la porte|au téléphone)"
+  - "quelqu'un est (venu|passé|parti)"
+  - "pose ça (là|sur la table)"
+  - "ne me (dis pas ça|dérange pas|fais pas rire)"
+  - "(laisse|laissez) moi (passer|finir)"
+  # mot-code
+  - "il faut arroser (les tomates|les fleurs|le jardin|les rosiers)"
+  # commandes domotiques
+  - "(allume|éteins) la (télé|radio)"

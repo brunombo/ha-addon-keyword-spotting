@@ -19,6 +19,8 @@ use std::time::{Duration, Instant};
 const SAMPLE_RATE: f32 = 16_000.0;
 const CHUNK_BYTES: usize = 3_200; // 100 ms
 const RETRY_DELAYS_S: [u64; 3] = [0, 2, 5];
+/// Intention réservée aux leurres : reconnus par Vosk, jamais envoyés.
+const DECOY: &str = "leurre";
 const USAGE: &str = "usage : kws-fr [--config FICHIER.json] [--check] [--dry-run]
   --config   options JSON (défaut : /data/options.json)
   --check    développe les phrases, contrôle le lexique, affiche le résultat et quitte
@@ -28,6 +30,9 @@ const USAGE: &str = "usage : kws-fr [--config FICHIER.json] [--check] [--dry-run
 struct Config {
     model_path: PathBuf,
     sentences_path: PathBuf,
+    /// Fichier de leurres (facultatif) ; absent du disque : ignoré avec un avertissement.
+    #[serde(default)]
+    decoys_path: Option<PathBuf>,
     #[serde(default)]
     webhook_url: String,
     #[serde(default = "default_min_conf")]
@@ -104,7 +109,19 @@ fn run() -> Result<()> {
         eprintln!("phrases : {} ; webhook : {}", cfg.sentences_path.display(), cfg.webhook_url);
     }
     let mut warnings = Vec::new();
-    let phrases = sentences::load(&cfg.sentences_path, &mut warnings)?;
+    let mut phrases = sentences::load(&cfg.sentences_path, &mut warnings)?;
+    match cfg.decoys_path.as_deref().filter(|p| !p.as_os_str().is_empty()) {
+        Some(path) if path.exists() => {
+            let decoys = sentences::load_decoys(path, &mut warnings)?;
+            phrases.extend(decoys.into_iter().map(|text| sentences::Phrase {
+                text,
+                intent: DECOY.to_string(),
+                slots: serde_json::json!({}),
+            }));
+        }
+        Some(path) => warnings.push(format!("pas de leurres : {} introuvable", path.display())),
+        None => {}
+    }
     vosk::set_log_level(if cfg.log_all { 0 } else { -1 });
     let model = vosk::Model::new(&cfg.model_path)?;
 
@@ -135,8 +152,13 @@ fn run() -> Result<()> {
             missing.join(", ")
         );
     }
-    eprintln!("{} phrases retenues, {} hors lexique", entries.len(), excluded.len());
-    if entries.is_empty() {
+    let n_decoys = entries.iter().filter(|e| e.intent == DECOY).count();
+    eprintln!(
+        "{} phrases retenues (dont {n_decoys} leurres), {} hors lexique",
+        entries.len(),
+        excluded.len()
+    );
+    if entries.len() == n_decoys {
         bail!("aucune phrase utilisable");
     }
 
@@ -222,6 +244,12 @@ impl Detector<'_> {
             .collect();
         for m in self.matcher.find(&words) {
             let e = &self.entries[m.phrase];
+            if e.intent == DECOY {
+                if self.cfg.log_all {
+                    eprintln!("leurre ignoré : « {} » (conf {:.2})", e.text, m.conf);
+                }
+                continue;
+            }
             let threshold = match self.matcher.len_of(m.phrase) {
                 1 => self.cfg.min_conf_single_word,
                 _ => self.cfg.min_conf,

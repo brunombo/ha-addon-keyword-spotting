@@ -37,7 +37,7 @@ RUN VOSK_LIB_DIR=/opt/vosk cargo build --release
 FROM debian:bookworm-slim
 ARG MODEL=vosk-model-small-fr-0.22
 # io.hass.version doit suivre « version » de config.yaml
-LABEL io.hass.version="0.1.3" io.hass.type="app" io.hass.arch="aarch64"
+LABEL io.hass.version="0.1.4" io.hass.type="app" io.hass.arch="aarch64"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends pulseaudio-utils libatomic1 \
  && rm -rf /var/lib/apt/lists/*

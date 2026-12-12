@@ -1,0 +1,123 @@
+# Phrases d'alerte vocale, au format custom_sentences de Home Assistant.
+# Lu par l'add-on KWS FR (Vosk, grammaire fermée) et utilisable par Assist.
+#
+# Règles pour Vosk :
+#   - pas de phrase d'un seul mot, ni de moins de 8 lettres au total ;
+#   - « [unk] » et les leurres ne sont PAS ici : Assist lirait « [unk] » comme un
+#     mot optionnel « unk ». L'add-on ajoute [unk] lui-même ; les leurres sont
+#     dans leurres.yaml, lu par l'add-on seul ;
+#   - ReponseToutVaBien, ReponseNon et FausseAlerte contiennent des mots courts :
+#     l'automatisation ne doit les traiter que pendant une vérification.
+
+language: "fr"
+intents:
+
+  # ── Niveau 1 : alerte immédiate ───────────────────────────────────────────
+  AlerteImmediate:
+    data:
+      - sentences:
+          - "je suis (tombé|tombée) [par terre]"
+          - "je suis par terre"
+          - "je (ne peux pas|ne peux plus|peux pas|peux plus|n'arrive pas à|n'arrive plus à|arrive pas à|arrive plus à) me (relever|lever)"
+          - "je fais un malaise"
+          - "je me sens (mal|pas bien)"
+          - "j'ai mal (à la poitrine|au cœur|au coeur)"
+          - "je (n'arrive plus à|arrive plus à|n'arrive pas à|arrive pas à|ne peux plus|peux plus) respirer"
+          - "je vais (m'évanouir|tomber dans les pommes)"
+          - "je me suis fait mal"
+        slots:
+          motif: "chute ou malaise"
+      - sentences:
+          - "(appelle|appelez|appeler) (les secours|une ambulance|le samu|les pompiers|un médecin|un docteur|le quinze|le dix-huit|le cent-douze)"
+        slots:
+          motif: "demande de secours"
+      - sentences:
+          - "[oh] au feu au feu"
+          - "il y a (le feu|de la fumée)"
+        slots:
+          motif: "incendie"
+
+  # ── Niveau 1 silencieux : détresse ambiguë, agression, mot-code ──────────
+  AlerteSilencieuse:
+    data:
+      - sentences:
+          - "[oh] [vite] au secours [à l'aide|au secours] [vite]"
+          - "à l'aide (à l'aide|au secours|vite)"
+          - "vite à l'aide"
+          - "(aidez-moi [vite]|aide-moi vite)"
+          - "(viens|venez) m'aider [vite]"
+          - "j'ai besoin d'aide"
+          - "venez vite"
+          - "c'est une urgence"
+        slots:
+          motif: "détresse (malaise ou agression)"
+      - sentences:
+          - "(lâchez-moi|lâche-moi)"
+          - "(laissez-moi|laisse-moi) [tranquille]"
+          - "(ne me touchez pas|ne me touche pas|me touche pas)"
+          - "(sortez|sors) de chez moi"
+          - "(dégagez|dégage) de (chez moi|ma maison)"
+          - "au voleur"
+          - "(j'appelle|je vais appeler|je préviens) la police"
+          - "(appelle|appelez|appeler) (la police|les gendarmes|la gendarmerie|le dix-sept)"
+          - "il y a quelqu'un dans la maison"
+          - "quelqu'un est (entré|rentré)"
+          - "(posez|pose) (ça maintenant|ce couteau|cette arme)"
+          - "ne me (faites|fais) pas de mal"
+          # Attention : « prenez ce que vous voulez » se dit aussi à un invité.
+          - "prenez ce que vous voulez"
+        slots:
+          motif: "agression"
+      - sentences:
+          # MOT-CODE : exemple. Remplacez-le par une phrase convenue avec vos
+          # proches, et ne la publiez pas.
+          - "il faut arroser les géraniums"
+        slots:
+          motif: "mot-code (agression probable)"
+
+  # ── Niveau 2 : vérification « Tout va bien ? » ────────────────────────────
+  AlerteVerification:
+    data:
+      - sentences:
+          - "j'ai (très|vraiment) mal"
+          - "j'ai mal partout"
+          - "(ça ne va|ça va) pas du tout"
+          - "je vais tomber"
+          - "(arrête|arrêtez) ça"
+          - "ça sent le brûlé"
+        slots:
+          motif: "signal faible"
+
+  # ── Réponses à la vérification et annulation ──────────────────────────────
+  ReponseToutVaBien:
+    data:
+      - sentences:
+          - "(ça va|tout va bien|oui|oui ça va|c'est bon)"
+
+  ReponseNon:
+    data:
+      - sentences:
+          - "(non|non ça va pas)"
+
+  FausseAlerte:
+    data:
+      - sentences:
+          - "(fausse alerte|annule l'alerte|c'était une fausse alerte)"
+
+  # ── Commandes domotiques (exemple) ────────────────────────────────────────
+  # Pour l'add-on, l'action est faite par l'automatisation du webhook.
+  HassTurnOn:
+    data:
+      - sentences:
+          - "(allume|allumez|allumer) [la] lampe"
+        slots:
+          name: "Lampe"
+          domain: "light"
+
+  HassTurnOff:
+    data:
+      - sentences:
+          - "(éteins|éteignez|éteindre) [la] lampe"
+        slots:
+          name: "Lampe"
+          domain: "light"
