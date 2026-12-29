@@ -186,6 +186,7 @@ kws_fr/                      l'application
   Dockerfile                 construction sur la machine (Rust, libvosk, modèle)
   run.sh                     contrôle préalable, puis parec | kws-fr
   src/                       code Rust : modèles de phrases, lexique, Vosk, recherche, webhook
+kws_kroko/                   prototype d'observation (voir kws_kroko/DOCS.md)
 exemples/                    alertes.yaml, leurres.yaml, automation-alertes.yaml
 ```
 

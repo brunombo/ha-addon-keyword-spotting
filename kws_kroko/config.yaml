@@ -1,0 +1,30 @@
+name: KWS Kroko (prototype)
+version: "0.1.0"
+slug: kws_kroko
+description: "Observation seule : phrases-clés par transcription libre (Kroko) et comparaison phonétique, à comparer à KWS FR"
+url: https://github.com/brunombo/ha-addon-keyword-spotting
+stage: experimental
+arch:
+  - aarch64
+audio: true
+map:
+  - type: homeassistant_config
+    path: /homeassistant
+  - type: share
+    read_only: false
+options:
+  model_dir: /opt/kroko
+  sentences_path: /homeassistant/kws_fr/alertes.yaml
+  decoys_path: /homeassistant/kws_fr/leurres.yaml
+  min_score: 84
+  hold_s: 0.8
+  cooldown_s: 10
+  log_all: false
+schema:
+  model_dir: str
+  sentences_path: str
+  decoys_path: str?
+  min_score: float(50,100)
+  hold_s: float(0,5)
+  cooldown_s: float(0,)
+  log_all: bool
