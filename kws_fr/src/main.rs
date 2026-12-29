@@ -227,6 +227,8 @@ struct Detector<'a> {
     cfg: &'a Config,
     /// None : mode --dry-run.
     target: Option<webhook::Target>,
+    /// Dernier envoi de chaque phrase. Par phrase et non par intention : « au secours »
+    /// ne doit pas bloquer « appelle la police », de même intention.
     last: HashMap<String, Instant>,
     pending: Vec<JoinHandle<()>>,
 }
@@ -262,10 +264,10 @@ impl Detector<'_> {
             }
             let now = Instant::now();
             let cooldown = Duration::from_secs(self.cfg.cooldown_s);
-            if self.last.get(&e.intent).is_some_and(|t| now.duration_since(*t) < cooldown) {
+            if self.last.get(&e.text).is_some_and(|t| now.duration_since(*t) < cooldown) {
                 continue;
             }
-            self.last.insert(e.intent.clone(), now);
+            self.last.insert(e.text.clone(), now);
             eprintln!("détection : {} « {} » (conf {:.2})", e.intent, e.text, m.conf);
             let payload = serde_json::json!({
                 "intent": e.intent,
@@ -301,4 +303,42 @@ fn send(target: webhook::Target, body: String) -> JoinHandle<()> {
         }
         eprintln!("webhook : abandon après {} essais", RETRY_DELAYS_S.len());
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn delai_de_garde_par_phrase() {
+        let entries: Vec<_> = ["au secours", "appelle la police"]
+            .map(|t| sentences::Phrase {
+                text: t.into(),
+                intent: "AlerteSilencieuse".into(),
+                slots: serde_json::json!({}),
+            })
+            .into();
+        let cfg: Config = serde_json::from_str(r#"{"model_path":"","sentences_path":""}"#).unwrap();
+        let mut d = Detector {
+            matcher: matcher::Matcher::new(&["au secours", "appelle la police"]),
+            entries: &entries,
+            cfg: &cfg,
+            target: None,
+            last: HashMap::new(),
+            pending: Vec::new(),
+        };
+        let heard = |s: &str| {
+            let result: Vec<_> = s
+                .split(' ')
+                .map(|w| serde_json::json!({"word": w, "conf": 1.0, "start": 0.0}))
+                .collect();
+            serde_json::json!({"text": s, "result": result}).to_string()
+        };
+        d.handle(&heard("au secours")).unwrap();
+        let first = d.last["au secours"];
+        d.handle(&heard("appelle la police")).unwrap();
+        d.handle(&heard("au secours")).unwrap();
+        assert!(d.last.contains_key("appelle la police"));
+        assert_eq!(d.last["au secours"], first, "la répétition reste filtrée");
+    }
 }

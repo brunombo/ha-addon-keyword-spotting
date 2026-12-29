@@ -27,9 +27,9 @@ micro ─► parec (16 kHz, mono) ─► kws-fr ─► Vosk, grammaire fermée �
 
 1. Au démarrage, `kws-fr` lit `alertes.yaml`, au format `custom_sentences` de Home Assistant. Il développe les syntaxes `(a|b)` et `[option]`.
 2. Il contrôle chaque mot dans le lexique du modèle Vosk. Un mot inconnu est d'abord découpé (« dix-huit » → « dix huit », « l'aide » → « l' aide »). Si cela échoue, la phrase est écartée et le journal la cite.
-3. Vosk ne peut alors produire que ces phrases, les leurres de `leurres.yaml` ou `[unk]` (mot inconnu). L'application ajoute `[unk]` elle-même.
+3. Vosk ne peut alors produire que les mots de ces phrases et des leurres de `leurres.yaml`, ou `[unk]` (mot inconnu). L'ordre des phrases est favorisé, pas imposé : une conversation peut donner une suite de ces mots. L'application ajoute `[unk]` elle-même.
 4. Une phrase est retenue si elle apparaît en entier et si chacun de ses mots atteint la confiance minimale. À une même position, la phrase la plus longue l'emporte. Un leurre reconnu ne déclenche donc rien, même s'il contient une phrase d'alerte.
-5. Une même intention n'est pas renvoyée avant `cooldown_s` secondes. Le webhook est réessayé trois fois.
+5. Une même phrase n'est pas renvoyée avant `cooldown_s` secondes. Le webhook est réessayé trois fois.
 
 Le modèle est le petit modèle français de Vosk, `vosk-model-small-fr-0.22`, d'environ 41 Mo.
 
@@ -103,7 +103,7 @@ Après chaque modification de `alertes.yaml` ou de `leurres.yaml`, redémarrez l
 | `webhook_url` | `http://supervisor/core/api/webhook/kws_fr_alerte` | Webhook appelé à chaque détection. Remplacez la fin par votre identifiant. |
 | `min_conf` | `0.85` | Confiance minimale de chaque mot d'une phrase. |
 | `min_conf_single_word` | `0.95` | Même seuil pour les phrases d'un seul mot. |
-| `cooldown_s` | `10` | Délai minimal entre deux envois d'une même intention. |
+| `cooldown_s` | `10` | Délai minimal entre deux envois d'une même phrase. |
 | `log_all` | `false` | Journalise tout ce qui est entendu, les détections sous le seuil et les leurres. |
 
 Le webhook passe par le proxy du Supervisor, avec le jeton `SUPERVISOR_TOKEN` (`homeassistant_api: true`). Le Supervisor gère seul le TLS : cela fonctionne que Home Assistant serve le port 8123 en HTTP ou en HTTPS. Une URL directe `http://homeassistant:8123/…` reste possible sans HTTPS. Le jeton n'est alors jamais envoyé.
@@ -164,7 +164,7 @@ ffmpeg -loglevel error -i essai.wav -ar 16000 -ac 1 -f s16le - \
   | ./target/release/kws-fr --config local.json --dry-run    # une ligne JSON par détection
 ```
 
-`local.json` reprend les clés des options (`model_path`, `sentences_path`, `decoys_path`, seuils). Une heure de télévision donne le taux de fausses alarmes. Des phrases dites dans la pièce donnent le taux de détection.
+`local.json` reprend les clés des options (`model_path`, `sentences_path`, `decoys_path`, seuils). Mettez-y `cooldown_s` à `0` : le rejeu va plus vite que le temps réel et le délai de garde masquerait des détections. Une heure de télévision donne le taux de fausses alarmes. Des phrases dites dans la pièce donnent le taux de détection.
 
 ## Dépannage
 

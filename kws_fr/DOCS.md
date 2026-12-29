@@ -20,7 +20,7 @@ Redémarrez l'application après chaque modification des fichiers de phrases.
 - `decoys_path` : leurres, facultatif. Ils sont reconnus mais ne déclenchent rien.
 - `webhook_url` : `http://supervisor/core/api/webhook/<identifiant>`.
 - `min_conf`, `min_conf_single_word` : confiance minimale par mot.
-- `cooldown_s` : délai minimal entre deux envois d'une même intention.
+- `cooldown_s` : délai minimal entre deux envois d'une même phrase.
 - `log_all` : journalise tout ce qui est entendu, pour calibrer.
 
 Documentation complète, grammaire et dépannage : https://github.com/brunombo/ha-addon-keyword-spotting

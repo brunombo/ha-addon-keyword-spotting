@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.1.5
+
+- Correction : le délai de garde (`cooldown_s`) s'applique par phrase et non plus par intention. « au secours » suivi de « appelle la police » envoie désormais les deux.
+- Grammaire d'exemple : une seule graphie par prononciation (« tombé », « appelez », « allumez »). Votre fichier `/config/kws_fr/alertes.yaml` n'est pas modifié : reportez-y le changement.
+
 ## 0.1.4
 
 - Leurres : nouveau fichier `leurres.yaml` (option `decoys_path`). Ses phrases entrent dans la grammaire Vosk mais ne déclenchent rien. Un leurre reconnu l'emporte sur une alerte plus courte qu'il contient (« je suis tombé amoureux » contre « je suis tombé »).

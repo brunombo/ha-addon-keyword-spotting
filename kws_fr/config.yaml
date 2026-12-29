@@ -1,5 +1,5 @@
 name: KWS FR
-version: "0.1.4"
+version: "0.1.5"
 slug: kws_fr
 description: Phrases-clés vocales en français, reconnues localement (Vosk) et envoyées à un webhook Home Assistant
 url: https://github.com/brunombo/ha-addon-keyword-spotting

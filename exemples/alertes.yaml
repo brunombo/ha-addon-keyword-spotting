@@ -2,6 +2,7 @@
 # Lu par l'add-on KWS FR (Vosk, grammaire fermée) et utilisable par Assist.
 #
 # Règles pour Vosk :
+#   - une seule graphie par prononciation : « tombé » vaut aussi pour « tombée » ;
 #   - pas de phrase d'un seul mot, ni de moins de 8 lettres au total ;
 #   - « [unk] » et les leurres ne sont PAS ici : Assist lirait « [unk] » comme un
 #     mot optionnel « unk ». L'add-on ajoute [unk] lui-même ; les leurres sont
@@ -16,7 +17,7 @@ intents:
   AlerteImmediate:
     data:
       - sentences:
-          - "je suis (tombé|tombée) [par terre]"
+          - "je suis tombé [par terre]"
           - "je suis par terre"
           - "je (ne peux pas|ne peux plus|peux pas|peux plus|n'arrive pas à|n'arrive plus à|arrive pas à|arrive plus à) me (relever|lever)"
           - "je fais un malaise"
@@ -28,7 +29,7 @@ intents:
         slots:
           motif: "chute ou malaise"
       - sentences:
-          - "(appelle|appelez|appeler) (les secours|une ambulance|le samu|les pompiers|un médecin|un docteur|le quinze|le dix-huit|le cent-douze)"
+          - "(appelle|appelez) (les secours|une ambulance|le samu|les pompiers|un médecin|un docteur|le quinze|le dix-huit|le cent-douze)"
         slots:
           motif: "demande de secours"
       - sentences:
@@ -59,7 +60,7 @@ intents:
           - "(dégagez|dégage) de (chez moi|ma maison)"
           - "au voleur"
           - "(j'appelle|je vais appeler|je préviens) la police"
-          - "(appelle|appelez|appeler) (la police|les gendarmes|la gendarmerie|le dix-sept)"
+          - "(appelle|appelez) (la police|les gendarmes|la gendarmerie|le dix-sept)"
           - "il y a quelqu'un dans la maison"
           - "quelqu'un est (entré|rentré)"
           - "(posez|pose) (ça maintenant|ce couteau|cette arme)"
@@ -109,7 +110,7 @@ intents:
   HassTurnOn:
     data:
       - sentences:
-          - "(allume|allumez|allumer) [la] lampe"
+          - "(allume|allumez) [la] lampe"
         slots:
           name: "Lampe"
           domain: "light"
